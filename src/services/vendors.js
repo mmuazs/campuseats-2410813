@@ -1,4 +1,4 @@
-import { collection, doc, onSnapshot, query, where, addDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from 'firebase/firestore'
+import { collection, collectionGroup, doc, onSnapshot, query, where, addDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase.js'
 
 const list = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }))

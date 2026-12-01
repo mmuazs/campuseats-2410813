@@ -39,6 +39,12 @@ service cloud.firestore {
       }
     }
 
+    // The Favourites page reads every stall's menu at once with collectionGroup('menu').
+    // Collection-group queries need this wildcard rule; menus are public anyway.
+    match /{path=**}/menu/{itemId} {
+      allow read: if true;
+    }
+
     // Personal feature (matric digit 3): favourite items.
     // Only the signed-in owner of favourites/{uid} may read or write it.
     match /favourites/{uid} {
