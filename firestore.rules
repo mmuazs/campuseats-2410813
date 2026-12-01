@@ -39,6 +39,12 @@ service cloud.firestore {
       }
     }
 
+    // Personal feature (matric digit 3): favourite items.
+    // Only the signed-in owner of favourites/{uid} may read or write it.
+    match /favourites/{uid} {
+      allow read, write: if isUser(uid);
+    }
+
     match /orders/{orderId} {
       allow read: if signedIn() && (resource.data.studentUid == request.auth.uid
         || resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
