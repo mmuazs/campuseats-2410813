@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { CartContext } from './cart-context.js'
 import { subscribeToFavourites, toggleFavouriteItem } from '../services/favourites.js'
+import { isFavourite, toggleFavouriteId } from '../features.js'
 
 export function CartProvider({ children }) {
   const { user } = useAuth()
@@ -19,11 +20,15 @@ export function CartProvider({ children }) {
     }
   }, [user])
 
-  // Safely calculate count and total using optional chaining (?.)
-  const count = cart.reduce((sum, line) => sum + (line?.qty || 0), 0)
-  const total = cart.reduce((sum, line) => sum + ((line?.item?.price || 0) * (line?.qty || 0)), 0)
+  // The toggle reads the latest list through a ref, so the function itself
+  // does not change every time a heart is clicked (keeps memo(MenuItemCard) useful).
+  const favouritesRef = useRef(favourites)
+  useEffect(() => {
+    favouritesRef.current = favourites
+  }, [favourites])
 
-  const addToCart = (item) => {
+  // useCallback: the SAME function every render, so memo(MenuItemCard) can skip work.
+  const addToCart = useCallback((item) => {
     setCart((prev) => {
       const existing = prev.find((line) => line?.item?.id === item.id)
       if (existing) {
@@ -33,9 +38,9 @@ export function CartProvider({ children }) {
       }
       return [...prev, { item, qty: 1 }]
     })
-  }
+  }, [setCart])
 
-  const changeQty = (itemId, delta) => {
+  const changeQty = useCallback((itemId, delta) => {
     setCart((prev) =>
       prev
         .map((line) =>
@@ -43,38 +48,35 @@ export function CartProvider({ children }) {
         )
         .filter((line) => line.qty > 0)
     )
-  }
+  }, [setCart])
 
-  const removeFromCart = (itemId) => {
+  const removeFromCart = useCallback((itemId) => {
     setCart((prev) => prev.filter((line) => line?.item?.id !== itemId))
-  }
+  }, [setCart])
 
-  const clearCart = () => {
+  // TODO 1: clearCart with useCallback
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
-  const toggleFavourite = async (itemId) => {
+  // Personal feature (digit 3): useCallback for the toggle.
+  const toggleFavourite = useCallback(async (itemId) => {
     if (!user) return
-    const isFav = favourites.includes(itemId)
-    await toggleFavouriteItem(user.uid, itemId, isFav)
-  }
+    const wasFavourite = isFavourite(favouritesRef.current, itemId)
+    setFavourites((prev) => toggleFavouriteId(prev, itemId)) // heart changes at once
+    await toggleFavouriteItem(user.uid, itemId, wasFavourite) // onSnapshot then confirms it
+  }, [user])
 
-  return (
-    <CartContext.Provider
-      value={{
-        cart,
-        clearCart,
-        favourites,
-        count,
-        total,
-        addToCart,
-        changeQty,
-        removeFromCart,
-        toggleFavourite,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
-  )
+  // useMemo: a new value object only when the cart or favourites change.
+  const value = useMemo(() => {
+    // Optional chaining (?.) guards against old cart data in localStorage.
+    const count = cart.reduce((sum, line) => sum + (line?.qty || 0), 0)
+    const total = cart.reduce((sum, line) => sum + ((line?.item?.price || 0) * (line?.qty || 0)), 0)
+    return {
+      cart, count, total, favourites,
+      addToCart, changeQty, removeFromCart, clearCart, toggleFavourite,
+    }
+  }, [cart, favourites, addToCart, changeQty, removeFromCart, clearCart, toggleFavourite])
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
-

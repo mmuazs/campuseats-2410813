@@ -50,3 +50,15 @@ match /menu/{itemId} {
 
 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 Hiding a button only changes what the page shows, it does not change what the browser is able to send. The Firebase config is inside the app bundle, so a student can open F12 and call `updateDoc` on `vendors/{id}/menu/{itemId}` directly. `RoleRoute` and the role checks in the Header only keep the UI tidy. What actually stops the change is firestore.rules, which Google checks on the server for every request. The menu write rule requires the stall's `ownerUid` to match the student's uid, so the request fails with permission-denied.
+
+
+## Week 8
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+<!-- Tests in src/__tests__/: validation.test.js (3), MenuItemCard.test.jsx (5), ProtectedRoute.test.jsx (3), features.test.js (6). Answer in your own words, 4-8 sentences. -->
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+<!-- Live URL: https://campuseats-2410813.web.app -->
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+

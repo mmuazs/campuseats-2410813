@@ -36,3 +36,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: After finishing the Week 7 lab code myself, I asked Claude to check my project against the lab sheet. It pointed out that VendorPage.jsx was not carrying `vendorOwnerUid` onto menu items (so orders to my own shop were denied by my TODO 4 rule) and that firestore.rules had no rule for my Digit 3 Favourites feature. I also used it to draft my Week 7 reflection answers and the steps for the Rules Playground screenshot.
 - What I kept, changed or rejected, and why: I kept the one-line `vendorOwnerUid` fix and the `favourites/{uid}` rule (`allow read, write: if isUser(uid)`), because it reuses my existing `isUser()` helper. I reviewed the reflection draft against my own rules file and edited it so it matches my code.
 - One thing the AI got wrong and how I fixed it: The code fix alone did not make ordering work, because items already in my cart (saved in localStorage) were added before the fix and still had no `vendorOwnerUid`. I emptied the cart and added the items again, then the order was accepted and showed on the vendor dashboard.
+
+## Week 8
+- Tool(s): Claude
+- What I asked for: I asked Claude to work through the Week 8 lab sheet on my repo. It added memo to MenuItemCard (moving the favourite state into props so memo can work), useCallback/useMemo in CartProvider (TODO 1), React.lazy for the dashboard, admin and seed pages with Suspense in Layout, src/validation.js used by CheckoutForm, the Vitest setup and tests (TODO 2, TODO 3, ProtectedRoute), firebase.json/.firebaserc, and my digit 3 feature step: toggleFavouriteId in src/features.js with tests.
+- What I kept, changed or rejected, and why:
+- One thing the AI got wrong and how I fixed it:

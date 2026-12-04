@@ -1,24 +1,24 @@
+import { memo } from 'react'
 import { Link, useLocation } from 'react-router'
-import { useAuth } from '../hooks/useAuth.js'
-import { useCart } from '../hooks/useCart.js'
 
-function MenuItemCard({ item, onAdd }) {
-  const { user } = useAuth()
-  const { favourites, toggleFavourite } = useCart()
+// Props only (no cart context inside), so memo can skip this card when
+// item, onAdd, isFavourite and onToggleFavourite have not changed.
+// onToggleFavourite is undefined for a guest: the card shows a log-in link instead.
+function MenuItemCard({ item, onAdd, isFavourite = false, onToggleFavourite }) {
   const location = useLocation()
-  const isFav = favourites.includes(item.id)
 
   return (
     <article className="card menu-card">
       <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
-      {user ? (
+      {onToggleFavourite ? (
         <button
           type="button"
-          onClick={() => toggleFavourite(item.id)}
+          onClick={() => onToggleFavourite(item.id)}
           style={{ float: 'right', background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer' }}
-          aria-label={isFav ? 'Remove from favourites' : 'Add to favourites'}
+          aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+          aria-pressed={isFavourite}
         >
-          {isFav ? '♥' : '♡'}
+          {isFavourite ? '♥' : '♡'}
         </button>
       ) : (
         <Link
@@ -33,11 +33,11 @@ function MenuItemCard({ item, onAdd }) {
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
       <p className="price">RM {item.price.toFixed(2)}</p>
-      <button className="btn" disabled={!item.available} onClick={onAdd}>
+      <button className="btn" disabled={!item.available} onClick={() => onAdd(item)}>
         {item.available ? 'Add to cart' : 'Sold out'}
       </button>
     </article>
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard) // re-render only when its props change

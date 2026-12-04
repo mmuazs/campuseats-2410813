@@ -1,3 +1,11 @@
+# CampusEats (2410813)
+
+**Live URL:** https://campuseats-2410813.web.app
+
+Personal feature (matric digit 3): Favourite items.
+
+---
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
@@ -18,4 +26,4 @@ If you are developing a production application, we recommend using TypeScript wi
 
 2–3 from 2414517 and 2417175.
 
-Firebase project ID: campuseats-2410813
+Firebase project ID: campuseats-2410813
