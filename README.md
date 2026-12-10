@@ -4,6 +4,12 @@
 
 Personal feature (matric digit 3): Favourite items.
 
+## Week 9: Progressive Web App
+
+- Installable: `public/manifest.webmanifest` with icons in `public/icons/` and two shortcuts (My orders, My favourites).
+- Offline app shell: hand-written service worker in `public/sw.js`, registered by `src/registerSW.js` in the production build only.
+- Test it with `npm run build` then `npm run preview` (http://localhost:4173), not `npm run dev`.
+
 ---
 
 # React + Vite
