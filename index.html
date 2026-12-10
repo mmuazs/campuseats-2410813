@@ -4,10 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>campuseats</title>
+    <meta name="description" content="CampusEats: order food from campus vendors and collect it when it is ready." />
+    <meta name="theme-color" content="#00685e" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180x180.png" />
+    <title>CampusEats</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Part of the app shell: shows until React renders over it -->
+      <p style="font-family: system-ui, sans-serif; text-align: center; padding: 3rem 1rem; color: #00685e">
+        Loading CampusEats…
+      </p>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

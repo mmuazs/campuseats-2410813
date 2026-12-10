@@ -148,10 +148,11 @@ a.card:hover { border-color: var(--green-light); }
   background: #fff4e0; color: #7a4b00; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
 }
 
-/* Week 9: an installable app must fit a phone screen */
+/* Week 9: an installable app must fit a phone screen (check at 390 px in DevTools) */
 @media (max-width: 640px) {
   .header { flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem; }
-  .nav { flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.95rem; }
+  .logo { font-size: 1.2rem; }
+  .nav { flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.95rem; width: 100%; }
   .container { padding: 1rem; }
 }
 
