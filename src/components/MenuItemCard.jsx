@@ -9,16 +9,21 @@ function MenuItemCard({ item, onAdd, isFavourite = false, onToggleFavourite }) {
 
   return (
     <article className="card menu-card">
-      <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
+      {item.photoUrl ? (
+        <img className="photo" src={item.photoUrl} alt={item.name} />
+      ) : (
+        <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
+      )}
       {onToggleFavourite ? (
         <button
           type="button"
           onClick={() => onToggleFavourite(item.id)}
-          style={{ float: 'right', background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer' }}
+          style={{ float: 'right', background: 'none', border: 'none', cursor: 'pointer' }}
           aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
           aria-pressed={isFavourite}
         >
-          {isFavourite ? '♥' : '♡'}
+          {/* SVG files in public/icons, so Workbox precaches them (Week 10 step) */}
+          <img src={isFavourite ? '/icons/heart-filled.svg' : '/icons/heart-outline.svg'} alt="" width="24" height="24" />
         </button>
       ) : (
         <Link
