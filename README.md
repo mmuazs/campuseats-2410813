@@ -4,10 +4,24 @@
 
 Personal feature (matric digit 3): Favourite items.
 
+## Offline behaviour
+
+Week 10: Workbox generates `dist/sw.js` and the manifest from `vite.config.js` (vite-plugin-pwa). It replaces the hand-written worker from Week 9.
+
+| Request | Handled by | Strategy | Why |
+|---|---|---|---|
+| App shell (HTML, JS, CSS) | Precache | Precache | Opens instantly, offline |
+| Page URLs (/, /vendor/:id) | navigateFallback | index.html | Every page is the same index.html. React Router reads the URL and shows the right one |
+| /__/auth/ (Google sign-in) | Denylist | Network only | This page belongs to Firebase. If the worker answered with index.html, Google sign-in would break |
+| Menu photos (links) | menu-images | CacheFirst (60 photos, 30 days) | A photo rarely changes, so loading the saved copy is faster and uses less mobile data |
+| Firestore and Auth | Not the worker | (Week 11) | Menus and orders change all the time, and Firestore has its own offline cache |
+| Favourites: heart icons (`public/icons/heart-*.svg`) | Precache | Precache | They are my own files in public/, so they are saved on install and show offline |
+| Favourites: which items I saved (`favourites/{uid}`) | Not the worker | Firestore's own cache (Week 11) | This is each user's data, not a file, so it is Firestore's job |
+
 ## Week 9: Progressive Web App
 
-- Installable: `public/manifest.webmanifest` with icons in `public/icons/` and two shortcuts (My orders, My favourites).
-- Offline app shell: hand-written service worker in `public/sw.js`, registered by `src/registerSW.js` in the production build only.
+- Installable: web app manifest (in `vite.config.js` since Week 10) with icons in `public/icons/` and two shortcuts (My orders, My favourites).
+- Offline app shell: hand-written service worker (see tag `week-9`), replaced by Workbox in Week 10.
 - Test it with `npm run build` then `npm run preview` (http://localhost:4173), not `npm run dev`.
 
 ---

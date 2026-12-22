@@ -52,3 +52,11 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: I kept the hand-written service worker instead of using an automated plugin so I could understand every line before switching to Workbox in Week 10. I also kept the logic that hides the Install button when the app is already running in standalone mode. Because Claude's environment could not run Vite, it only checked the code style and manifest; I ran the tests, build, preview, browser DevTools checks, offline tests, and phone install test myself before tagging the release.
 
 - One thing the AI got wrong and how I fixed it: The first version of the icon script used the wrong scale, so the bowl was drawn far bigger than the canvas and the PNGs came out as plain green squares. It was caught by sampling the pixels of the generated icons, the scale was fixed and the icons regenerated before anything was committed.
+
+## Week 10
+- Tool(s): Claude
+- What I asked for: Part B of the Week 10 lab on my repo: the switch from my hand-written service worker to vite-plugin-pwa, the update prompt, menu photos on the cards, SVG heart icons for my Favourites feature, and the README offline table. It also tested offline loading and the update prompt in a browser.
+
+- What I kept, changed or rejected, and why: I kept the CacheFirst rule because menu photos rarely change, and the `/__/` denylist because Google sign-in has to reach Firebase. I kept my Week 9 manifest name and shortcuts instead of the ones in the lab sheet.
+
+- One thing the AI got wrong and how I fixed it: The first version of the update prompt had Reload and Close stretched to full width, because my `.btn` class sets `width: 100%`. A screenshot showed it, and Claude added one CSS line for buttons inside `.reload-prompt`.

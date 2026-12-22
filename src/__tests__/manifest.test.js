@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync, existsSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { manifest } from '../../vite.config.js'
 
-// Week 9: the web app manifest is what makes CampusEats installable.
-const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
+// The web app manifest is what makes CampusEats installable.
+// Week 10: it now lives in vite.config.js (vite-plugin-pwa builds the file).
 
 describe('web app manifest', () => {
   it('has the fields the browser needs to offer install', () => {
