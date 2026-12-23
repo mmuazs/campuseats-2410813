@@ -194,3 +194,12 @@ a.card:hover { border-color: var(--green-light); }
   max-width: calc(100vw - 2rem);
 }
 .reload-prompt .btn { width: auto; margin-top: 0; }
+
+/* Lab 11 B3: queued order and saved-copy notes (.offline-banner is in the starter CSS above) */
+.pending-note {
+  margin: 0.4rem 0 0; padding: 0.3rem 0.6rem; border-radius: 8px;
+  background: #fff7e0; color: #5c4300; font-size: 0.85rem; font-weight: 600;
+}
+.cache-note { margin: 0.25rem 0 0.75rem; color: #5c4300; font-size: 0.85rem; }
+.offline-banner { margin: 0; } /* no gap under the header */
+.menu-card .pending-badge { margin-right: 0.4rem; }

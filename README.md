@@ -14,9 +14,21 @@ Week 10: Workbox generates `dist/sw.js` and the manifest from `vite.config.js` (
 | Page URLs (/, /vendor/:id) | navigateFallback | index.html | Every page is the same index.html. React Router reads the URL and shows the right one |
 | /__/auth/ (Google sign-in) | Denylist | Network only | This page belongs to Firebase. If the worker answered with index.html, Google sign-in would break |
 | Menu photos (links) | menu-images | CacheFirst (60 photos, 30 days) | A photo rarely changes, so loading the saved copy is faster and uses less mobile data |
-| Firestore and Auth | Not the worker | (Week 11) | Menus and orders change all the time, and Firestore has its own offline cache |
+| Vendors, menus and orders | Firestore | Local cache in IndexedDB; writes made offline are queued | Firestore sends live data, which the service worker cannot replay |
+| Log in and register | Not the worker | Network only, disabled offline | Firebase has to check the account online |
 | Favourites: heart icons (`public/icons/heart-*.svg`) | Precache | Precache | They are my own files in public/, so they are saved on install and show offline |
-| Favourites: which items I saved (`favourites/{uid}`) | Not the worker | Firestore's own cache (Week 11) | This is each user's data, not a file, so it is Firestore's job |
+| Favourites: which items I saved (`favourites/{uid}`) | Firestore | Local cache; changes are queued | The heart changes at once and shows "Waiting to sync" until the server has it |
+
+## Offline checklist
+
+Test with `npm run build`, `npm run preview` and DevTools > Network > Offline.
+
+- [ ] Visit home and one vendor online, go offline, reload: menus show
+- [ ] Place an order offline: the cart empties and "Waiting to send" shows
+- [ ] Reconnect: the label disappears and the order is in the Firestore console
+- [ ] Offline, Log in and Register are disabled with a message
+- [ ] Vendor adds a menu item offline: it syncs when back online
+- [ ] Favourite an item offline: "Waiting to sync" shows, then disappears after reconnecting
 
 ## Week 9: Progressive Web App
 

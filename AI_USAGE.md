@@ -60,3 +60,11 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: I kept the CacheFirst rule because menu photos rarely change, and the `/__/` denylist because Google sign-in has to reach Firebase. I kept my Week 9 manifest name and shortcuts instead of the ones in the lab sheet.
 
 - One thing the AI got wrong and how I fixed it: The first version of the update prompt had Reload and Close stretched to full width, because my `.btn` class sets `width: 100%`. A screenshot showed it, and Claude added one CSS line for buttons inside `.reload-prompt`.
+
+## Week 11
+- Tool(s): Claude
+- What I asked for: Part B of the Week 11 lab on my repo: Firestore offline persistence, the offline banner, orders and menu items that queue offline, a "Waiting to sync" label for my Favourites feature, the banner test and the README checklist. It also tested the offline pages in a browser with a test account.
+
+- What I kept, changed or rejected, and why: I kept waiting for the order when online, so errors can still be shown, and not waiting when offline, because that promise only finishes after reconnecting. The ids of waiting favourites are kept in localStorage, so the label is still there after an offline reload.
+
+- One thing the AI got wrong and how I fixed it: Claude skipped the lab sheet's banner CSS because my stylesheet already had an `.offline-banner` rule. That left a gap between the header and the banner. It showed in a screenshot, and Claude added `margin: 0`.

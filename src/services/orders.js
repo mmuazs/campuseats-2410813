@@ -14,7 +14,9 @@ import { db } from '../firebase.js'
 export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
 
 // One order per vendor in the cart, all in a single batch.
-export async function placeOrders(user, cart, details) {
+// Not async: it returns the commit promise, so the page decides whether to wait.
+// Offline that promise only resolves after the phone reconnects.
+export function placeOrders(user, cart, details) {
   const byVendor = new Map()
   for (const line of cart) {
     const lines = byVendor.get(line.item.vendorId) ?? []
@@ -42,31 +44,48 @@ export async function placeOrders(user, cart, details) {
       createdAt: serverTimestamp(),
     })
   }
-  await batch.commit()
+  return batch.commit()
 }
 
-export function subscribeToMyOrders(uid, onData, onError) {
-  const q = query(collection(db, 'orders'), where('studentUid', '==', uid))
+// Sorted here because where() + orderBy() on another field needs an index.
+// A queued order has no server time yet, so it counts as "now" and goes on top.
+function newestFirst(orders) {
+  return orders.sort(
+    (a, b) =>
+      (b.createdAt?.toMillis?.() ?? Date.now()) -
+      (a.createdAt?.toMillis?.() ?? Date.now()),
+  )
+}
+
+// Listen to metadata too, so "Waiting to send" disappears by itself when the
+// queued write reaches the server. fromCache = this copy is from the last visit.
+function subscribeWhere(field, value, onData, onError) {
+  const q = query(collection(db, 'orders'), where(field, '==', value))
   return onSnapshot(
     q,
-    (snapshot) => {
-      const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-      // newest first; sorted here because where() + orderBy() on another field needs an index
-      orders.sort(
-        (a, b) =>
-          (b.createdAt?.toMillis?.() ?? Date.now()) -
-          (a.createdAt?.toMillis?.() ?? Date.now()),
-      )
-      onData(orders)
-    },
+    { includeMetadataChanges: true },
+    (s) =>
+      onData(
+        newestFirst(
+          s.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+            pending: d.metadata.hasPendingWrites, // TODO 3: still queued on the phone?
+          })),
+        ),
+        s.metadata.fromCache,
+      ),
     onError,
   )
 }
 
+export function subscribeToMyOrders(uid, onData, onError) {
+  return subscribeWhere('studentUid', uid, onData, onError)
+}
+
 // Orders for the signed-in vendor's stall.
 export function subscribeToVendorOrders(ownerUid, onData, onError) {
-  const q = query(collection(db, 'orders'), where('vendorOwnerUid', '==', ownerUid))
-  return onSnapshot(q, (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onError)
+  return subscribeWhere('vendorOwnerUid', ownerUid, onData, onError)
 }
 
 // Vendor: change only the status (matches TODO 5 in firestore.rules).

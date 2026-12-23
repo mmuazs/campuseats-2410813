@@ -4,7 +4,7 @@ import OrderActions from '../components/OrderActions.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 function OrdersPage() {
-  const { orders, loading, error } = useMyOrders()
+  const { orders, loading, error, fromCache } = useMyOrders()
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
@@ -13,7 +13,11 @@ function OrdersPage() {
     return (
       <section>
         <h2 className="section-title">My orders</h2>
-        <p className="muted">You haven't placed any orders yet.</p>
+        <p className="muted">
+          {fromCache
+            ? 'No orders are saved on this phone. Connect to load them.'
+            : "You haven't placed any orders yet."}
+        </p>
       </section>
     )
   }
@@ -21,6 +25,7 @@ function OrdersPage() {
   return (
     <section>
       <h2 className="section-title">My orders</h2>
+      {fromCache && <p className="cache-note">Saved copy from your last connection.</p>}
       <ul className="order-list">
         {orders.map((order) => (
           <li key={order.id} className="card">
@@ -29,6 +34,11 @@ function OrdersPage() {
             <p className="muted">Placed {order.createdAt ? order.createdAt.toDate().toLocaleString('en-MY') : 'just now'}</p>
             <p className="price">RM {order.total.toFixed(2)}</p>
             <OrderStatus status={order.status} />
+            {order.pending && (
+              <p className="pending-note">
+                Waiting to send: it will go automatically when you are online.
+              </p>
+            )}
             {order.status === 'Received' && <OrderActions order={order} />}
           </li>
         ))}
