@@ -2,9 +2,9 @@ import { memo } from 'react'
 import { Link, useLocation } from 'react-router'
 
 // Props only (no cart context inside), so memo can skip this card when
-// item, onAdd, isFavourite and onToggleFavourite have not changed.
+// item, onAdd, isFavourite, isWaiting and onToggleFavourite have not changed.
 // onToggleFavourite is undefined for a guest: the card shows a log-in link instead.
-function MenuItemCard({ item, onAdd, isFavourite = false, onToggleFavourite }) {
+function MenuItemCard({ item, onAdd, isFavourite = false, isWaiting = false, onToggleFavourite }) {
   const location = useLocation()
 
   return (
@@ -34,6 +34,8 @@ function MenuItemCard({ item, onAdd, isFavourite = false, onToggleFavourite }) {
           Log in to save favourites
         </Link>
       )}
+      {/* Week 11 step: this heart is saved on the phone but not on the server yet */}
+      {isWaiting && <p className="pending-badge">Waiting to sync</p>}
       <p className="tag">{item.category}</p>
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>

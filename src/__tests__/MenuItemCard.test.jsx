@@ -43,6 +43,15 @@ describe('MenuItemCard', () => {
     expect(onToggleFavourite).toHaveBeenCalledWith('x1')
   })
 
+  // Personal feature (digit 3), Week 11 step.
+  it('shows "Waiting to sync" only while the heart is queued', () => {
+    const { unmount } = renderCard({ isFavourite: true, isWaiting: true, onToggleFavourite: () => {} })
+    expect(screen.getByText('Waiting to sync')).toBeInTheDocument()
+    unmount()
+    renderCard({ isFavourite: true, isWaiting: false, onToggleFavourite: () => {} })
+    expect(screen.queryByText('Waiting to sync')).not.toBeInTheDocument()
+  })
+
   it('shows a log-in link instead of the heart for a guest', () => {
     renderCard() // no onToggleFavourite = guest
     expect(screen.getByRole('link', { name: 'Log in to save favourites' })).toBeInTheDocument()

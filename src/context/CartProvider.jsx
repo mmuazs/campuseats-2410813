@@ -10,15 +10,29 @@ export function CartProvider({ children }) {
 
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
   const [favourites, setFavourites] = useState([])
+  // Week 11 step: hearts clicked but not on the server yet. In localStorage (one
+  // key per user), so "Waiting to sync" is still there after an offline reload.
+  const [waitingFavourites, setWaitingFavourites] = useLocalStorage(
+    user ? `campuseats-fav-waiting-${user.uid}` : null,
+    [],
+  )
 
   useEffect(() => {
     if (!user) return
-    const unsubscribe = subscribeToFavourites(user.uid, setFavourites)
+    const unsubscribe = subscribeToFavourites(
+      user.uid,
+      (items, pending) => {
+        setFavourites(items)
+        // Nothing queued any more: clear the labels (same array if already empty).
+        if (!pending) setWaitingFavourites((prev) => (prev.length > 0 ? [] : prev))
+      },
+      (err) => console.error('Favourites:', err),
+    )
     return () => {
       unsubscribe()
       setFavourites([])
     }
-  }, [user])
+  }, [user, setWaitingFavourites])
 
   // The toggle reads the latest list through a ref, so the function itself
   // does not change every time a heart is clicked (keeps memo(MenuItemCard) useful).
@@ -60,12 +74,15 @@ export function CartProvider({ children }) {
   }, [setCart])
 
   // Personal feature (digit 3): useCallback for the toggle.
-  const toggleFavourite = useCallback(async (itemId) => {
+  const toggleFavourite = useCallback((itemId) => {
     if (!user) return
     const wasFavourite = isFavourite(favouritesRef.current, itemId)
     setFavourites((prev) => toggleFavouriteId(prev, itemId)) // heart changes at once
-    await toggleFavouriteItem(user.uid, itemId, wasFavourite) // onSnapshot then confirms it
-  }, [user])
+    setWaitingFavourites((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]))
+    // No await: offline the promise only resolves after the phone reconnects.
+    toggleFavouriteItem(user.uid, itemId, wasFavourite)
+      .catch((err) => console.error('Favourite not saved:', err))
+  }, [user, setWaitingFavourites])
 
   // useMemo: a new value object only when the cart or favourites change.
   const value = useMemo(() => {
@@ -73,10 +90,10 @@ export function CartProvider({ children }) {
     const count = cart.reduce((sum, line) => sum + (line?.qty || 0), 0)
     const total = cart.reduce((sum, line) => sum + ((line?.item?.price || 0) * (line?.qty || 0)), 0)
     return {
-      cart, count, total, favourites,
+      cart, count, total, favourites, waitingFavourites,
       addToCart, changeQty, removeFromCart, clearCart, toggleFavourite,
     }
-  }, [cart, favourites, addToCart, changeQty, removeFromCart, clearCart, toggleFavourite])
+  }, [cart, favourites, waitingFavourites, addToCart, changeQty, removeFromCart, clearCart, toggleFavourite])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

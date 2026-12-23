@@ -7,7 +7,7 @@ import { isFavourite } from '../features.js'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 function FavouritesPage() {
-  const { favourites, addToCart, toggleFavourite } = useCart()
+  const { favourites, waitingFavourites, addToCart, toggleFavourite } = useCart()
   const { vendors, loading: vendorsLoading, error: vendorsError, reload } = useVendors()
   const [menuItems, setMenuItems] = useState([])
   const [menuLoading, setMenuLoading] = useState(true)
@@ -60,6 +60,7 @@ function FavouritesPage() {
             item={item}
             onAdd={addToCart}
             isFavourite
+            isWaiting={waitingFavourites.includes(item.id)}
             onToggleFavourite={toggleFavourite}
           />
         ))}
